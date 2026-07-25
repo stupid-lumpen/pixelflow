@@ -37,3 +37,7 @@ func (r *responseWriterDelegator) Write(buff []byte) (int, error) {
 func (r *responseWriterDelegator) HeaderWritten() bool {
 	return r.headerWritten
 }
+
+func (r *responseWriterDelegator) Unwrap() http.ResponseWriter {
+	return r.ResponseWriter
+}
