@@ -33,11 +33,16 @@ func getEnv(key string, fallback string) string {
 func getEnvAsInt64(key string, fallback int64) int64 {
 	valueStr := getEnv(key, "")
 
-	if value, err := strconv.ParseInt(valueStr, 10, 64); err == nil {
-		slog.Warn("invalid env var, using fallback",
-			slog.Any("error", err))
-		return value
+	if valueStr == "" {
+		return fallback
 	}
 
-	return fallback
+	value, err := strconv.ParseInt(valueStr, 10, 64)
+	if err != nil {
+		slog.Warn("invalid env var, using fallback",
+			slog.Any("error", err))
+		return fallback
+	}
+
+	return value
 }
