@@ -19,7 +19,7 @@ func main() {
 	wrapped = middleware.Recoverer(logger)(wrapped)
 
 	server := &http.Server{
-		Addr:    config.Port,
+		Addr:    config.Address(),
 		Handler: wrapped,
 	}
 
