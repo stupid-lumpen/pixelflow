@@ -7,6 +7,7 @@ import (
 )
 
 type Config struct {
+	HOST         string
 	Port         string
 	Environment  string
 	MaxBodyBytes int64
@@ -14,6 +15,7 @@ type Config struct {
 
 func Load() *Config {
 	return &Config{
+		HOST:         getEnv("HTTP_HOST", "0.0.0.0"),
 		Port:         getEnv("HTTP_PORT", "8080"),
 		Environment:  getEnv("ENV", "development"),
 		MaxBodyBytes: getEnvAsInt64("MAX_BODY_BYTES", 15<<20),
