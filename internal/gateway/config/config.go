@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"log/slog"
 	"os"
 	"strconv"
@@ -45,4 +46,8 @@ func getEnvAsInt64(key string, fallback int64) int64 {
 	}
 
 	return value
+}
+
+func (c *Config) Address() string {
+	return fmt.Sprintf("%s:%s", c.HOST, c.Port)
 }
