@@ -7,7 +7,7 @@ import (
 
 type Options struct {
 	Width  int
-	Heigh  int
+	Height int
 	Format string
 }
 
