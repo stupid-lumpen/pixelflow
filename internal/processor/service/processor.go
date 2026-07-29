@@ -1,0 +1,16 @@
+package service
+
+import (
+	"context"
+	"io"
+)
+
+type Options struct {
+	Width  int
+	Heigh  int
+	Format string
+}
+
+type Service interface {
+	Process(ctx context.Context, src io.Reader, opts Options) (io.Reader, error)
+}
