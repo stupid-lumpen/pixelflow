@@ -8,12 +8,17 @@ import (
 	"pixelflow/internal/gateway/delivery/httpdelivery"
 	httpmiddleware "pixelflow/internal/gateway/delivery/httpdelivery/middleware"
 	"pixelflow/internal/pkg/logger"
+	"pixelflow/internal/processor/service"
 )
 
 func main() {
 	config := config.Load()
-	router := httpdelivery.NewRouter()
 	logger := logger.Init()
+
+	imageProcessor := service.NewImageProcesser(logger)
+	imageHandler := httpdelivery.NewImageHandler(imageProcessor)
+
+	router := httpdelivery.NewRouter(imageHandler)
 
 	wrapped := httpmiddleware.Logger(logger)(router)
 	wrapped = httpmiddleware.Recoverer(logger)(wrapped)
