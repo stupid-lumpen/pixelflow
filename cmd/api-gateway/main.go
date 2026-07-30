@@ -6,7 +6,7 @@ import (
 
 	"pixelflow/internal/gateway/config"
 	"pixelflow/internal/gateway/delivery/httpdelivery"
-	"pixelflow/internal/gateway/delivery/httpdelivery/middleware"
+	httpmiddleware "pixelflow/internal/gateway/delivery/httpdelivery/middleware"
 	"pixelflow/internal/pkg/logger"
 )
 
@@ -15,8 +15,8 @@ func main() {
 	router := httpdelivery.NewRouter()
 	logger := logger.Init()
 
-	wrapped := middleware.Logger(logger)(router)
-	wrapped = middleware.Recoverer(logger)(wrapped)
+	wrapped := httpmiddleware.Logger(logger)(router)
+	wrapped = httpmiddleware.Recoverer(logger)(wrapped)
 
 	server := &http.Server{
 		Addr:    config.Address(),
