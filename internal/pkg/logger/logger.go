@@ -1,3 +1,4 @@
+// Package logger provides single logger for the whole system
 package logger
 
 import (
