@@ -1,3 +1,4 @@
+// Package service provides interfaces for image processing
 package service
 
 import (
