@@ -1,7 +1,12 @@
 package httpdelivery
 
 import (
+	"fmt"
+	"io"
+	"log/slog"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"pixelflow/internal/processor/service"
 )
@@ -14,6 +19,92 @@ func NewImageHandler(processor service.Service) *ImageHandler {
 	return &ImageHandler{processor: processor}
 }
 
+func parseProcessOptions(r *http.Request) (service.Options, error) {
+	widthStr := r.FormValue("width")
+	width, err := strconv.Atoi(widthStr)
+	if err != nil {
+		return service.Options{}, fmt.Errorf("invalid width value: error  %w", err)
+	}
+
+	if width <= 0 || width >= 8000 {
+		return service.Options{}, fmt.Errorf("invalid width value: error value should be > 0 and < 8000")
+	}
+
+	heightStr := r.FormValue("height")
+	height, err := strconv.Atoi(heightStr)
+	if err != nil {
+		return service.Options{}, fmt.Errorf("invalid height value: error  %w", err)
+	}
+
+	if height <= 0 || height >= 8000 {
+		return service.Options{}, fmt.Errorf("invalid height value: error value should be > 0 and < 8000")
+	}
+
+	format := strings.ToLower(r.FormValue("format"))
+
+	switch format {
+	case "", "jpg":
+		format = "jpeg"
+	case "tif":
+		format = "tiff"
+	case "jpeg", "png", "gif", "tiff", "bmp":
+	default:
+		return service.Options{}, fmt.Errorf("unsupported image format: %q", format)
+	}
+
+	opts := service.Options{
+		Width:  width,
+		Height: height,
+		Format: format,
+	}
+
+	return opts, nil
+}
+
+func contentTypeByFormat(format string) string {
+	var contentType string
+	switch format {
+	case "png":
+		contentType = "image/png"
+	case "gif":
+		contentType = "image/gif"
+	case "bmp":
+		contentType = "image/bmp"
+	case "tiff":
+		contentType = "image/tiff"
+	default:
+		contentType = "image/jpeg"
+	}
+
+	return contentType
+}
+
 func (h *ImageHandler) ProcessImage(w http.ResponseWriter, r *http.Request) {
-	respondJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	file, _, err := r.FormFile("image")
+	if err != nil {
+		respondError(w, http.StatusBadRequest, fmt.Errorf("failed to get image file: error  %w", err))
+		return
+	}
+
+	defer file.Close()
+
+	opts, err := parseProcessOptions(r)
+	if err != nil {
+		respondError(w, http.StatusBadRequest, err)
+		return
+	}
+
+	processedImage, err := h.processor.Process(r.Context(), file, opts)
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, fmt.Errorf("failed to process image: error  %w", err))
+		return
+	}
+
+	w.Header().Set("Content-Type", contentTypeByFormat(opts.Format))
+	w.WriteHeader(http.StatusOK)
+
+	_, err = io.Copy(w, processedImage)
+	if err != nil {
+		slog.Debug("failed to write response to client", "error", err)
+	}
 }
