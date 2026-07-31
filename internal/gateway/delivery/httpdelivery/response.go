@@ -23,3 +23,16 @@ func respondJSON(w http.ResponseWriter, status int, data any) {
 		slog.Debug("failed to write response to client", "error", err)
 	}
 }
+
+func respondError(w http.ResponseWriter, status int, err error) {
+	var message string
+
+	if status >= http.StatusInternalServerError {
+		slog.Error("internal server error", slog.Any("error", err))
+		message = "internal server error"
+	} else {
+		message = err.Error()
+	}
+
+	respondJSON(w, status, map[string]string{"error": message})
+}
