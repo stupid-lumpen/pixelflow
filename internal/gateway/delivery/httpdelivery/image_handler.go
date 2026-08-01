@@ -80,6 +80,15 @@ func contentTypeByFormat(format string) string {
 	return contentType
 }
 
+func isSupportedContentType(contentType string) bool {
+	switch contentType {
+	case "image/jpeg", "image/png", "image/gif", "image/bmp", "image/tiff":
+		return true
+	default:
+		return false
+	}
+}
+
 func (h *ImageHandler) ProcessImage(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 15*1024*1024)
 
@@ -96,6 +105,24 @@ func (h *ImageHandler) ProcessImage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	defer file.Close()
+
+	buff := make([]byte, 512)
+	if _, err = file.Read(buff); err != nil && err != io.EOF {
+		respondError(w, http.StatusBadRequest, fmt.Errorf("failed to read file header: error %w", err))
+		return
+	}
+
+	if contentType := http.DetectContentType(buff); !isSupportedContentType(contentType) {
+		respondError(w, http.StatusBadRequest,
+			fmt.Errorf("unsupported Content-Type %q", contentType))
+		return
+	}
+
+	if _, err = file.Seek(0, io.SeekStart); err != nil {
+		respondError(w, http.StatusInternalServerError,
+			fmt.Errorf("failed to reset file pointer: error %w", err))
+		return
+	}
 
 	opts, err := parseProcessOptions(r)
 	if err != nil {
