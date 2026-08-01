@@ -16,7 +16,7 @@ func main() {
 	logger := logger.Init()
 
 	imageProcessor := service.NewImageProcesser(logger)
-	imageHandler := httpdelivery.NewImageHandler(imageProcessor)
+	imageHandler := httpdelivery.NewImageHandler(imageProcessor, config.MaxBodyBytes)
 
 	router := httpdelivery.NewRouter(imageHandler)
 
