@@ -14,11 +14,12 @@ import (
 )
 
 type ImageHandler struct {
-	processor service.Service
+	processor    service.Service
+	maxBodyBytes int64
 }
 
-func NewImageHandler(processor service.Service) *ImageHandler {
-	return &ImageHandler{processor: processor}
+func NewImageHandler(processor service.Service, maxBodyBytes int64) *ImageHandler {
+	return &ImageHandler{processor: processor, maxBodyBytes: maxBodyBytes}
 }
 
 func parseProcessOptions(r *http.Request) (service.Options, error) {
@@ -107,14 +108,27 @@ func validateFileHeader(file multipart.File) (int, error) {
 	return http.StatusOK, nil
 }
 
+func formatBytes(b int64) string {
+	const unit = 1024
+	if b < unit {
+		return fmt.Sprintf("%d B", b)
+	}
+	div, exp := int64(unit), 0
+	for n := b / unit; n >= unit; exp++ {
+		div *= unit
+		n /= unit
+	}
+	return fmt.Sprintf("%.1f %cB", float64(b)/float64(div), "KMGTPE"[exp])
+}
+
 func (h *ImageHandler) ProcessImage(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 15*1024*1024)
+	r.Body = http.MaxBytesReader(w, r.Body, h.maxBodyBytes)
 
 	file, _, err := r.FormFile("image")
 	if err != nil {
 		if maxByterErr, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			respondError(w, http.StatusRequestEntityTooLarge,
-				fmt.Errorf("file size exceeds 15MB: error %v", maxByterErr))
+				fmt.Errorf("file size exceeds %s: error %v", formatBytes(h.maxBodyBytes), maxByterErr))
 			return
 		}
 
