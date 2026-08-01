@@ -1,6 +1,7 @@
 package httpdelivery
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -80,8 +81,16 @@ func contentTypeByFormat(format string) string {
 }
 
 func (h *ImageHandler) ProcessImage(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 15*1024*1024)
+
 	file, _, err := r.FormFile("image")
 	if err != nil {
+		if maxByterErr, ok := errors.AsType[*http.MaxBytesError](err); ok {
+			respondError(w, http.StatusRequestEntityTooLarge,
+				fmt.Errorf("file size exceeds 15MB: error %v", maxByterErr))
+			return
+		}
+
 		respondError(w, http.StatusBadRequest, fmt.Errorf("failed to get image file: error  %w", err))
 		return
 	}
