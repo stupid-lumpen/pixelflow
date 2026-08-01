@@ -136,7 +136,11 @@ func (h *ImageHandler) ProcessImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	defer file.Close()
+	defer func() {
+		if err := file.Close(); err != nil {
+			slog.Error("failed to close image file", slog.Any("error", err))
+		}
+	}()
 
 	if status, err := validateFileHeader(file); err != nil {
 		respondError(w, status, err)
