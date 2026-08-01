@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"mime/multipart"
 	"net/http"
 	"strconv"
 	"strings"
@@ -89,6 +90,23 @@ func isSupportedContentType(contentType string) bool {
 	}
 }
 
+func validateFileHeader(file multipart.File) (int, error) {
+	buff := make([]byte, 512)
+	if _, err := file.Read(buff); err != nil && err != io.EOF {
+		return http.StatusBadRequest, fmt.Errorf("failed to read file header: error %w", err)
+	}
+
+	if contentType := http.DetectContentType(buff); !isSupportedContentType(contentType) {
+		return http.StatusBadRequest, fmt.Errorf("unsupported Content-Type %q", contentType)
+	}
+
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return http.StatusInternalServerError, fmt.Errorf("failed to reset file pointer: error %w", err)
+	}
+
+	return http.StatusOK, nil
+}
+
 func (h *ImageHandler) ProcessImage(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 15*1024*1024)
 
@@ -106,21 +124,8 @@ func (h *ImageHandler) ProcessImage(w http.ResponseWriter, r *http.Request) {
 
 	defer file.Close()
 
-	buff := make([]byte, 512)
-	if _, err = file.Read(buff); err != nil && err != io.EOF {
-		respondError(w, http.StatusBadRequest, fmt.Errorf("failed to read file header: error %w", err))
-		return
-	}
-
-	if contentType := http.DetectContentType(buff); !isSupportedContentType(contentType) {
-		respondError(w, http.StatusBadRequest,
-			fmt.Errorf("unsupported Content-Type %q", contentType))
-		return
-	}
-
-	if _, err = file.Seek(0, io.SeekStart); err != nil {
-		respondError(w, http.StatusInternalServerError,
-			fmt.Errorf("failed to reset file pointer: error %w", err))
+	if status, err := validateFileHeader(file); err != nil {
+		respondError(w, status, err)
 		return
 	}
 
