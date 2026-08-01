@@ -42,7 +42,7 @@ func parseProcessOptions(r *http.Request) (service.Options, error) {
 		return service.Options{}, fmt.Errorf("invalid height value: error value should be > 0 and < 8000")
 	}
 
-	format := strings.ToLower(r.FormValue("format"))
+	format := strings.ToLower(strings.TrimSpace(r.FormValue("format")))
 
 	switch format {
 	case "", "jpg":
