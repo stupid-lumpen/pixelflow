@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS IMAGES(
-    id UUID PRIMARY KEY DEFAULT get_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     original_name VARCHAR(255) NOT NULL,
     mime_type VARCHAR(50) NOT NULL,
     size BIGINT NOT NULL,
