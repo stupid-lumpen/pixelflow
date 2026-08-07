@@ -25,10 +25,9 @@ func Load() *Config {
 }
 
 func getEnv(key string, fallback string) string {
-	if value, exists := os.LookupEnv(key); exists {
+	if value := os.Getenv(key); value != "" {
 		return value
 	}
-
 	return fallback
 }
 
