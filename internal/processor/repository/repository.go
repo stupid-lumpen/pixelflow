@@ -1,4 +1,5 @@
-package postgres
+// Package repository defines interfaces for communication with databases and cache memory
+package repository
 
 import (
 	"context"
