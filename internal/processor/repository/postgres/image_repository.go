@@ -9,15 +9,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type PostgresRepository struct {
+type ImageRepository struct {
 	db *pgxpool.Pool
 }
 
-func NewPostgresRepository(db *pgxpool.Pool) *PostgresRepository {
-	return &PostgresRepository{db: db}
+func NewPostgresRepository(db *pgxpool.Pool) *ImageRepository {
+	return &ImageRepository{db: db}
 }
 
-func (rep *PostgresRepository) SaveMetadata(ctx context.Context, img *domain.Image) error {
+func (rep *ImageRepository) SaveMetadata(ctx context.Context, img *domain.Image) error {
 	query := `INSERT INTO images (original_name, mime_type, size) 
 	VALUES($1, $2, $3) RETURNING id, created_at`
 
