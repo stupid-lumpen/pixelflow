@@ -27,7 +27,7 @@ func (rep *ImageRepository) SaveMetadata(ctx context.Context, img *domain.Image)
 		ctx, query, img.OriginalName, img.MIMEType, img.Size,
 	).Scan(&img.ID, &img.CreatedAt)
 	if err != nil {
-		return fmt.Errorf("failed to save image in metadata: %w", err)
+		return fmt.Errorf("failed to save image metadata: %w", err)
 	}
 	return nil
 }
