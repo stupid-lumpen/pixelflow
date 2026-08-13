@@ -42,7 +42,7 @@ func (rep *ImageRepository) GetMetadata(ctx context.Context, id string) (*domain
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, err
+			return nil, domain.ErrImageNotFound
 		}
 
 		return nil, fmt.Errorf("failed to read image metadata: %w", err)
