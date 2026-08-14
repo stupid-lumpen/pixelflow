@@ -15,7 +15,7 @@ type ImageRepository struct {
 	db *pgxpool.Pool
 }
 
-func NewPostgresRepository(db *pgxpool.Pool) *ImageRepository {
+func NewImageRepository(db *pgxpool.Pool) *ImageRepository {
 	return &ImageRepository{db: db}
 }
 
