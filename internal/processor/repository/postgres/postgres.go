@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -18,7 +19,10 @@ func NewPool(ctx context.Context, connString string) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("creating postgres pool: %w", err)
 	}
 
-	err = pool.Ping(ctx)
+	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	err = pool.Ping(pingCtx)
 	if err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("ping postgres pool: %w", err)
