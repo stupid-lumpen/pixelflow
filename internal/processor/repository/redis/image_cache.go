@@ -39,3 +39,7 @@ func (c *ImageCache) Get(ctx context.Context, key string) ([]byte, error) {
 
 	return data, nil
 }
+
+func (c *ImageCache) BuildKey(id string, width, height int, format string) string {
+	return fmt.Sprintf("img:%s:%dx%d:%s", id, width, height, format)
+}
