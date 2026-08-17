@@ -2,8 +2,11 @@ package redis
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
+
+	"pixelflow/internal/processor/domain"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -22,4 +25,17 @@ func (c *ImageCache) Set(ctx context.Context, key string, data []byte, ttl time.
 	}
 
 	return nil
+}
+
+func (c *ImageCache) Get(ctx context.Context, key string) ([]byte, error) {
+	data, err := c.Client.Get(ctx, key).Bytes()
+	if err != nil {
+		if errors.Is(err, redis.Nil) {
+			return nil, domain.ErrCacheMiss
+		}
+
+		return nil, fmt.Errorf("failed to get image cache: %w", err)
+	}
+
+	return data, nil
 }
