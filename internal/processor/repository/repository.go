@@ -3,6 +3,7 @@ package repository
 
 import (
 	"context"
+	"time"
 
 	"pixelflow/internal/processor/domain"
 )
@@ -10,4 +11,9 @@ import (
 type ImageRepository interface {
 	SaveMetadata(ctx context.Context, img *domain.Image) error
 	GetMetadata(ctx context.Context, id string) (*domain.Image, error)
+}
+
+type ImageCache interface {
+	Set(ctx context.Context, key string, data []byte, ttl time.Duration) error
+	Get(ctx context.Context, key string) ([]byte, error)
 }
