@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"log/slog"
-	"time"
 
 	"pixelflow/internal/pkg/logger"
 	"pixelflow/internal/processor/config"
@@ -14,8 +13,7 @@ import (
 func main() {
 	logger := logger.Init()
 	config := config.Load()
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
+	ctx := context.Background()
 
 	database, err := postgres.NewPool(ctx, config.DatabaseURL)
 	if err != nil {
