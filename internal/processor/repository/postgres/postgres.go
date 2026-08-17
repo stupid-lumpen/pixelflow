@@ -25,7 +25,7 @@ func NewPool(ctx context.Context, connString string) (*pgxpool.Pool, error) {
 	err = pool.Ping(pingCtx)
 	if err != nil {
 		pool.Close()
-		return nil, fmt.Errorf("failed to create ping postgres: %w", err)
+		return nil, fmt.Errorf("failed to ping postgres: %w", err)
 	}
 
 	return pool, nil
