@@ -8,6 +8,7 @@ import (
 
 type Config struct {
 	DatabaseURL string
+	RedisURL    string
 }
 
 func Load() *Config {
@@ -27,8 +28,22 @@ func Load() *Config {
 		)
 	}
 
+	redisURL := os.Getenv("REDIS_URL")
+
+	if redisURL == "" {
+		host := getEnv("REDIS_HOST", "localhost")
+		port := getEnv("REDIS_PORT", "6379")
+		password := getEnv("REDIS_PASSWORD", "secretpassword")
+		db := 0
+
+		redisURL = fmt.Sprintf(
+			"redis://:%s@%s:%s/%d", host, port, password, db,
+		)
+	}
+
 	return &Config{
 		DatabaseURL: dbURL,
+		RedisURL:    redisURL,
 	}
 }
 
