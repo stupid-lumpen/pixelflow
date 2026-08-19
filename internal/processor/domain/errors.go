@@ -4,6 +4,7 @@ import "errors"
 
 var (
 	ErrImageNotFound      = errors.New("image not fount")
+	ErrImageIDRequired    = errors.New("image id is required")
 	ErrInvalidImageFormat = errors.New("invalid image format")
 	ErrImageTooLarge      = errors.New("image exceeds maximum allowed limit")
 	ErrInvalidDimensions  = errors.New("invalid width or height dimensions")
