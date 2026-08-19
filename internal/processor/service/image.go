@@ -32,7 +32,7 @@ func NewImageProcesser(repo *postgres.ImageRepository, cache *redis.ImageCache, 
 	}
 }
 
-func (p *ImageProcesser) Process(ctx context.Context, src io.Reader, opts Options) (io.Reader, error) {
+func (p *ImageProcesser) processImage(ctx context.Context, src io.Reader, opts Options) (io.Reader, error) {
 	if opts.Width <= 0 && opts.Height <= 0 {
 		return nil, fmt.Errorf("invalid dimensions: width=%d, height=%d (at least one must be > 0)", opts.Width, opts.Height)
 	}
