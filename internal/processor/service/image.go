@@ -8,19 +8,28 @@ import (
 	"log/slog"
 	"strings"
 
+	"pixelflow/internal/processor/repository/postgres"
+	"pixelflow/internal/processor/repository/redis"
+
 	"github.com/disintegration/imaging"
 )
 
 type ImageProcesser struct {
+	repo   *postgres.ImageRepository
+	cache  *redis.ImageCache
 	logger *slog.Logger
 }
 
-func NewImageProcesser(logger *slog.Logger) *ImageProcesser {
+func NewImageProcesser(repo *postgres.ImageRepository, cache *redis.ImageCache, logger *slog.Logger) *ImageProcesser {
 	if logger == nil {
 		logger = slog.Default()
 	}
 
-	return &ImageProcesser{logger: logger}
+	return &ImageProcesser{
+		repo:   repo,
+		cache:  cache,
+		logger: logger,
+	}
 }
 
 func (p *ImageProcesser) Process(ctx context.Context, src io.Reader, opts Options) (io.Reader, error) {
