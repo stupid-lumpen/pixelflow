@@ -1,8 +1,11 @@
 package disk
 
 import (
+	"context"
 	"fmt"
+	"io"
 	"os"
+	"path/filepath"
 )
 
 type LocalImageStorage struct {
@@ -15,4 +18,24 @@ func NewLocalImageStorage(baseDir string) (*LocalImageStorage, error) {
 	}
 
 	return &LocalImageStorage{baseDir: baseDir}, nil
+}
+
+func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Reader) (string, error) {
+	if imageID == "" || filepath.Base(imageID) != imageID {
+		return "", fmt.Errorf("invalid image ID")
+	}
+
+	fullpath := filepath.Join(s.baseDir, imageID)
+	destFile, err := os.Create(fullpath)
+	if err != nil {
+		return "", fmt.Errorf("failed to create destination file: %w", err)
+	}
+
+	defer destFile.Close()
+
+	if _, err = io.Copy(destFile, src); err != nil {
+		return "", fmt.Errorf("failed to copy in destination file: %w", err)
+	}
+
+	return fullpath, nil
 }
