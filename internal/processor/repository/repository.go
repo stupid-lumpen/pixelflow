@@ -3,6 +3,7 @@ package repository
 
 import (
 	"context"
+	"io"
 	"time"
 
 	"pixelflow/internal/processor/domain"
@@ -16,4 +17,9 @@ type ImageRepository interface {
 type ImageCache interface {
 	Set(ctx context.Context, key string, data []byte, ttl time.Duration) error
 	Get(ctx context.Context, key string) ([]byte, error)
+}
+
+type DiskStorage interface {
+	Save(ctx context.Context, imageID string, src io.Reader) (string, error)
+	Get(ctx context.Context, filepath string) (io.ReadCloser, error)
 }
