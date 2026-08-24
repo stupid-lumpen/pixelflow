@@ -47,6 +47,10 @@ func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Rea
 		return "", fmt.Errorf("failed to copy in destination file: %w", err)
 	}
 
+	if err := destFile.Close(); err != nil {
+		return "", fmt.Errorf("failed to close destination file: %w", err)
+	}
+
 	return fullpath, nil
 }
 
