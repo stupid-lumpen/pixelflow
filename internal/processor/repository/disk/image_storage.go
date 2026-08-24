@@ -1,3 +1,4 @@
+// Package disk provides with functions for managing disk storage
 package disk
 
 import (
