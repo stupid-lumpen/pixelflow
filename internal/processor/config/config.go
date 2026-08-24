@@ -11,6 +11,7 @@ import (
 type Config struct {
 	DatabaseURL string
 	RedisURL    string
+	BaseDir     string
 }
 
 func Load() *Config {
@@ -49,9 +50,12 @@ func Load() *Config {
 		)
 	}
 
+	baseDir := getEnv("BASE_DIR", "./uploads")
+
 	return &Config{
 		DatabaseURL: dbURL,
 		RedisURL:    redisURL,
+		BaseDir:     baseDir,
 	}
 }
 
