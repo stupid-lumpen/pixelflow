@@ -20,12 +20,20 @@ func NewLocalImageStorage(baseDir string) (*LocalImageStorage, error) {
 	return &LocalImageStorage{baseDir: baseDir}, nil
 }
 
-func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Reader) (string, error) {
+func (s *LocalImageStorage) resolveFilepath(imageID string) (string, error) {
 	if imageID == "" || filepath.Base(imageID) != imageID {
 		return "", fmt.Errorf("invalid image ID")
 	}
 
-	fullpath := filepath.Join(s.baseDir, imageID)
+	return filepath.Join(s.baseDir, imageID), nil
+}
+
+func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Reader) (string, error) {
+	fullpath, err := s.resolveFilepath(imageID)
+	if err != nil {
+		return "", fmt.Errorf("failed to resolve filepath: %w", err)
+	}
+
 	destFile, err := os.Create(fullpath)
 	if err != nil {
 		return "", fmt.Errorf("failed to create destination file: %w", err)
