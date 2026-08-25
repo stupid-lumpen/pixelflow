@@ -70,7 +70,6 @@ func (p *ImageProcesser) Process(ctx context.Context, req *domain.ProcessRequest
 	}
 
 	file, err := p.disk.Get(ctx, metadata.Filepath)
-	defer file.Close()
 	if err != nil {
 		if errors.Is(err, domain.ErrImageNotFound) {
 			return nil, err
@@ -78,6 +77,8 @@ func (p *ImageProcesser) Process(ctx context.Context, req *domain.ProcessRequest
 
 		return nil, fmt.Errorf("failed to get file from disk: %w", err)
 	}
+
+	defer file.Close()
 
 	processedFile, err := p.processImage(ctx, file, Options{
 		Width:  req.Width,
