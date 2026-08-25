@@ -21,5 +21,5 @@ type ImageCache interface {
 
 type DiskStorage interface {
 	Save(ctx context.Context, imageID string, src io.Reader) (string, error)
-	Get(ctx context.Context, imageID string) (io.ReadCloser, error)
+	Get(ctx context.Context, imageFilePath string) (io.ReadCloser, error)
 }
