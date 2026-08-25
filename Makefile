@@ -1,9 +1,10 @@
-.PHONY: run-gateway run-processor build-gateway build-processor build clean test
+.PHONY: run-gateway run-processor build-gateway build-processor build clean test migrate-create
 
 -include .env
 export
 
 BUILD_DIR = bin
+MIGRATIONS_DIR = db/migrations
 
 run-gateway:
 	go run ./cmd/api-gateway
@@ -24,3 +25,9 @@ clean:
 
 test:
 	go test -v ./...
+
+migrate-create:
+ifndef N
+	$(error N is not set. Usage: make migrate-create N=migration_name)
+endif
+	migrate create -ext sql -dir $(MIGRATIONS_DIR) -seq $(N)
