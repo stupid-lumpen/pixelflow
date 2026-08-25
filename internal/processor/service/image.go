@@ -14,6 +14,12 @@ import (
 	"github.com/disintegration/imaging"
 )
 
+type Options struct {
+	Width  int
+	Height int
+	Format string
+}
+
 type ImageProcesser struct {
 	repo   *postgres.ImageRepository
 	cache  *redis.ImageCache
