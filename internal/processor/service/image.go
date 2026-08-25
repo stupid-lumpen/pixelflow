@@ -3,11 +3,13 @@ package service
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"strings"
 
+	"pixelflow/internal/processor/domain"
 	"pixelflow/internal/processor/repository/disk"
 	"pixelflow/internal/processor/repository/postgres"
 	"pixelflow/internal/processor/repository/redis"
@@ -39,6 +41,54 @@ func NewImageProcesser(repo *postgres.ImageRepository, cache *redis.ImageCache, 
 		disk:   disk,
 		logger: logger,
 	}
+}
+
+func (p *ImageProcesser) Process(ctx context.Context, req *domain.ProcessRequest) (io.Reader, error) {
+	if err := req.Validate(); err != nil {
+		return nil, fmt.Errorf("failed to validate request options: %w", err)
+	}
+
+	cachedBytes, err := p.cache.Get(
+		ctx, p.cache.BuildKey(req.ImageID, req.Width, req.Height, req.Format),
+	)
+	if err == nil {
+		p.logger.Debug("cache hit", slog.String("image_id", req.ImageID))
+		return bytes.NewReader(cachedBytes), nil
+	}
+
+	if !errors.Is(err, domain.ErrCacheMiss) {
+		p.logger.Warn("retrieving cache", slog.Any("error", err))
+	}
+
+	metadata, err := p.repo.GetMetadata(ctx, req.ImageID)
+	if err != nil {
+		if errors.Is(err, domain.ErrImageNotFound) {
+			return nil, err
+		}
+
+		return nil, fmt.Errorf("failed to get metadata from postgres: %w", err)
+	}
+
+	file, err := p.disk.Get(ctx, req.ImageID)
+	defer file.Close()
+	if err != nil {
+		if errors.Is(err, domain.ErrImageNotFound) {
+			return nil, err
+		}
+
+		return nil, fmt.Errorf("failed to get file from disk: %w", err)
+	}
+
+	processedFile, err := p.processImage(ctx, file, Options{
+		Width:  req.Width,
+		Height: req.Height,
+		Format: req.Format,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to process image: %w", err)
+	}
+
+	return processedFile, nil
 }
 
 func (p *ImageProcesser) processImage(ctx context.Context, src io.Reader, opts Options) (io.Reader, error) {
