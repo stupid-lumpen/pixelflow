@@ -20,12 +20,12 @@ func NewImageRepository(db *pgxpool.Pool) *ImageRepository {
 }
 
 func (rep *ImageRepository) SaveMetadata(ctx context.Context, img *domain.Image) error {
-	query := `INSERT INTO images (original_name, mime_type, size, filepath) 
-	VALUES($1, $2, $3) RETURNING id, created_at`
+	query := `INSERT INTO images (id, original_name, mime_type, size, filepath) 
+	VALUES($1, $2, $3, $4, $5) RETURNING created_at`
 
 	err := rep.db.QueryRow(
 		ctx, query, img.OriginalName, img.MIMEType, img.Size, img.Filepath,
-	).Scan(&img.ID, &img.CreatedAt)
+	).Scan(&img.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to save image metadata: %w", err)
 	}
