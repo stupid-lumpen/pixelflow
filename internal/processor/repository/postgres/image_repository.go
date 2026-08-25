@@ -20,11 +20,11 @@ func NewImageRepository(db *pgxpool.Pool) *ImageRepository {
 }
 
 func (rep *ImageRepository) SaveMetadata(ctx context.Context, img *domain.Image) error {
-	query := `INSERT INTO images (original_name, mime_type, size) 
+	query := `INSERT INTO images (original_name, mime_type, size, filepath) 
 	VALUES($1, $2, $3) RETURNING id, created_at`
 
 	err := rep.db.QueryRow(
-		ctx, query, img.OriginalName, img.MIMEType, img.Size,
+		ctx, query, img.OriginalName, img.MIMEType, img.Size, img.Filepath,
 	).Scan(&img.ID, &img.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to save image metadata: %w", err)
@@ -33,12 +33,12 @@ func (rep *ImageRepository) SaveMetadata(ctx context.Context, img *domain.Image)
 }
 
 func (rep *ImageRepository) GetMetadata(ctx context.Context, id string) (*domain.Image, error) {
-	query := `SELECT id, original_name, mime_type, size, created_at FROM images
+	query := `SELECT id, original_name, mime_type, size, filepath, created_at FROM images
 	WHERE id = $1`
 	var image domain.Image
 
 	err := rep.db.QueryRow(ctx, query, id).Scan(
-		&image.ID, &image.OriginalName, &image.MIMEType, &image.Size, &image.CreatedAt,
+		&image.ID, &image.OriginalName, &image.MIMEType, &image.Size, &image.Filepath, &image.CreatedAt,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
