@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"strings"
 
+	"pixelflow/internal/processor/repository/disk"
 	"pixelflow/internal/processor/repository/postgres"
 	"pixelflow/internal/processor/repository/redis"
 
@@ -23,10 +24,11 @@ type Options struct {
 type ImageProcesser struct {
 	repo   *postgres.ImageRepository
 	cache  *redis.ImageCache
+	disk   *disk.LocalImageStorage
 	logger *slog.Logger
 }
 
-func NewImageProcesser(repo *postgres.ImageRepository, cache *redis.ImageCache, logger *slog.Logger) *ImageProcesser {
+func NewImageProcesser(repo *postgres.ImageRepository, cache *redis.ImageCache, disk *disk.LocalImageStorage, logger *slog.Logger) *ImageProcesser {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -34,6 +36,7 @@ func NewImageProcesser(repo *postgres.ImageRepository, cache *redis.ImageCache, 
 	return &ImageProcesser{
 		repo:   repo,
 		cache:  cache,
+		disk:   disk,
 		logger: logger,
 	}
 }
