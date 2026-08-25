@@ -69,7 +69,7 @@ func (p *ImageProcesser) Process(ctx context.Context, req *domain.ProcessRequest
 		return nil, fmt.Errorf("failed to get metadata from postgres: %w", err)
 	}
 
-	file, err := p.disk.Get(ctx, req.ImageID)
+	file, err := p.disk.Get(ctx, metadata.Filepath)
 	defer file.Close()
 	if err != nil {
 		if errors.Is(err, domain.ErrImageNotFound) {
