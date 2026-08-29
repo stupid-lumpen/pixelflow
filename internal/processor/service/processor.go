@@ -4,10 +4,8 @@ package service
 import (
 	"context"
 	"io"
-
-	"pixelflow/internal/processor/domain"
 )
 
 type Service interface {
-	Process(ctx context.Context, req *domain.ProcessRequest) (io.Reader, error)
+	Process(ctx context.Context, req *ProcessRequest) (io.Reader, error)
 }
