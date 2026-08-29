@@ -1,6 +1,10 @@
 package service
 
-import "io"
+import (
+	"io"
+
+	"pixelflow/internal/processor/domain"
+)
 
 type UploadRequest struct {
 	OriginalName string
@@ -10,8 +14,20 @@ type UploadRequest struct {
 }
 
 func (r UploadRequest) Validate() error {
-	if r.OriginalName == "" || r.MimeType == "" {
-		return
+	if r.OriginalName == "" {
+		return domain.ErrImageOriginalNameRequired
+	}
+
+	if r.MIMEType == "" {
+		return domain.ErrImageMIMETypeRequired
+	}
+
+	if r.Size <= 0 {
+		return domain.ErrInvalidImageSize
+	}
+
+	if r.Body == nil {
+		return domain.ErrNilBodyPointer
 	}
 	return nil
 }
