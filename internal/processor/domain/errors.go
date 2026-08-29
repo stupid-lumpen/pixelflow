@@ -9,6 +9,7 @@ var (
 	ErrImageMIMETypeRequired     = errors.New("Image MIME type is required")
 	ErrInvalidImageFormat        = errors.New("invalid image format")
 	ErrImageTooLarge             = errors.New("image exceeds maximum allowed limit")
+	ErrInvalidImageSize          = errors.New("invalid image size value")
 	ErrInvalidDimensions         = errors.New("invalid width or height dimensions")
 	ErrCacheMiss                 = errors.New("image cache not found")
 )
