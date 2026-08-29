@@ -43,7 +43,7 @@ func NewImageProcesser(repo *postgres.ImageRepository, cache *redis.ImageCache, 
 	}
 }
 
-func (p *ImageProcesser) Process(ctx context.Context, req *domain.ProcessRequest) (io.Reader, error) {
+func (p *ImageProcesser) Process(ctx context.Context, req *ProcessRequest) (io.Reader, error) {
 	if err := req.Validate(); err != nil {
 		return nil, fmt.Errorf("failed to validate request options: %w", err)
 	}
