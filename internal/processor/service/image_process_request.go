@@ -1,4 +1,6 @@
-package domain
+package service
+
+import "pixelflow/internal/processor/domain"
 
 type ProcessRequest struct {
 	ImageID string
@@ -9,15 +11,15 @@ type ProcessRequest struct {
 
 func (r *ProcessRequest) Validate() error {
 	if r.ImageID == "" {
-		return ErrImageIDRequired
+		return domain.ErrImageIDRequired
 	}
 
 	if r.Width <= 0 || r.Height <= 0 {
-		return ErrInvalidDimensions
+		return domain.ErrInvalidDimensions
 	}
 
 	if r.Format == "" {
-		return ErrInvalidImageFormat
+		return domain.ErrInvalidImageFormat
 	}
 
 	return nil
