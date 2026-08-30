@@ -9,6 +9,5 @@ type Image struct {
 	OriginalName string    `json:"original_name"`
 	MIMEType     string    `json:"mime_type"`
 	Size         int64     `json:"size"`
-	Filepath     string    `json:"filepath"`
 	CreatedAt    time.Time `json:"created_at"`
 }
