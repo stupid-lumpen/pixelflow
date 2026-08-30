@@ -56,8 +56,13 @@ func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Rea
 	return nil
 }
 
-func (s *LocalImageStorage) Get(ctx context.Context, imageFilePath string) (io.ReadCloser, error) {
-	file, err := os.Open(imageFilePath)
+func (s *LocalImageStorage) Get(ctx context.Context, imageID string) (io.ReadCloser, error) {
+	fullpath, err := s.resolveFilepath(imageID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to resolve filepath: %w", err)
+	}
+
+	file, err := os.Open(fullpath)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, fmt.Errorf("failed to open file: %w", domain.ErrImageNotFound)
