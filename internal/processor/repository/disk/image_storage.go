@@ -90,3 +90,16 @@ func (s *LocalImageStorage) Delete(ctx context.Context, imageID string) error {
 
 	return nil
 }
+
+type ContextReader struct {
+	ctx context.Context
+	r   io.Reader
+}
+
+func (cr *ContextReader) Read(p []byte) (int, error) {
+	if err := cr.ctx.Err(); err != nil {
+		return 0, err
+	}
+
+	return cr.r.Read(p)
+}
