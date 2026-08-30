@@ -3,6 +3,7 @@ package disk
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -66,4 +67,21 @@ func (s *LocalImageStorage) Get(ctx context.Context, imageFilePath string) (io.R
 	}
 
 	return file, nil
+}
+
+func (s *LocalImageStorage) Delete(ctx context.Context, imageID string) error {
+	fullpath, err := s.resolveFilepath(imageID)
+	if err != nil {
+		return fmt.Errorf("failed to resolve filepath: %w", err)
+	}
+
+	if err = os.Remove(fullpath); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("failed to delete file: %w", domain.ErrImageNotFound)
+		}
+
+		return fmt.Errorf("failed to delete file: %w", err)
+	}
+
+	return nil
 }
