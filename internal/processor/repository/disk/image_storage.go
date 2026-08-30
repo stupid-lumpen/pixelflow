@@ -64,7 +64,7 @@ func (s *LocalImageStorage) Get(ctx context.Context, imageID string) (io.ReadClo
 
 	file, err := os.Open(fullpath)
 	if err != nil {
-		if os.IsNotExist(err) {
+		if errors.Is(err, os.ErrNotExist) {
 			return nil, fmt.Errorf("failed to open file: %w", domain.ErrImageNotFound)
 		}
 
