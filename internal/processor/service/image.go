@@ -137,3 +137,28 @@ func (p *ImageProcesser) processImage(ctx context.Context, src io.Reader, opts O
 
 	return bytes.NewReader(buf.Bytes()), nil
 }
+
+func (p *ImageProcesser) Upload(ctx context.Context, req *UploadRequest) (*domain.Image, error) {
+	if err := req.Validate(); err != nil {
+		return nil, fmt.Errorf("failed to validate upload request data: %w", err)
+	}
+
+	imageID := uuid.NewString()
+
+	if err := p.disk.Save(ctx, imageID, req.Body); err != nil {
+		return nil, fmt.Errorf("failed to save image to disk: %w", err)
+	}
+
+	image := &domain.Image{
+		ID:           imageID,
+		OriginalName: req.OriginalName,
+		MIMEType:     req.MIMEType,
+		Size:         req.Size,
+	}
+
+	if err := p.repo.SaveMetadata(ctx, image); err != nil {
+		return nil, fmt.Errorf("failed to save image metadata to postgres: %w", err)
+	}
+
+	return image, nil
+}
