@@ -45,7 +45,9 @@ func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Rea
 
 	defer destFile.Close()
 
-	if _, err = io.Copy(destFile, src); err != nil {
+	ctxReader := &ContextReader{ctx: ctx, r: src}
+
+	if _, err = io.Copy(destFile, ctxReader); err != nil {
 		return fmt.Errorf("failed to copy in destination file: %w", err)
 	}
 
