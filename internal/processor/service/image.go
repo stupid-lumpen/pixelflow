@@ -15,6 +15,7 @@ import (
 	"pixelflow/internal/processor/repository/redis"
 
 	"github.com/disintegration/imaging"
+	"github.com/google/uuid"
 )
 
 type Options struct {
@@ -69,7 +70,7 @@ func (p *ImageProcesser) Process(ctx context.Context, req *ProcessRequest) (io.R
 		return nil, fmt.Errorf("failed to get metadata from postgres: %w", err)
 	}
 
-	file, err := p.disk.Get(ctx, metadata.Filepath)
+	file, err := p.disk.Get(ctx, metadata.ID)
 	if err != nil {
 		if errors.Is(err, domain.ErrImageNotFound) {
 			return nil, err
