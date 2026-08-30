@@ -32,28 +32,28 @@ func (s *LocalImageStorage) resolveFilepath(imageID string) (string, error) {
 	return filepath.Join(s.baseDir, imageID), nil
 }
 
-func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Reader) (string, error) {
+func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Reader) error {
 	fullpath, err := s.resolveFilepath(imageID)
 	if err != nil {
-		return "", fmt.Errorf("failed to resolve filepath: %w", err)
+		return fmt.Errorf("failed to resolve filepath: %w", err)
 	}
 
 	destFile, err := os.Create(fullpath)
 	if err != nil {
-		return "", fmt.Errorf("failed to create destination file: %w", err)
+		return fmt.Errorf("failed to create destination file: %w", err)
 	}
 
 	defer destFile.Close()
 
 	if _, err = io.Copy(destFile, src); err != nil {
-		return "", fmt.Errorf("failed to copy in destination file: %w", err)
+		return fmt.Errorf("failed to copy in destination file: %w", err)
 	}
 
 	if err := destFile.Close(); err != nil {
-		return "", fmt.Errorf("failed to close destination file: %w", err)
+		return fmt.Errorf("failed to close destination file: %w", err)
 	}
 
-	return fullpath, nil
+	return nil
 }
 
 func (s *LocalImageStorage) Get(ctx context.Context, imageFilePath string) (io.ReadCloser, error) {
