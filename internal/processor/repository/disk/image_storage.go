@@ -43,7 +43,12 @@ func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Rea
 		return fmt.Errorf("failed to create destination file: %w", err)
 	}
 
-	defer destFile.Close()
+	closed := false
+	defer func() {
+		if !closed {
+			_ = destFile.Close()
+		}
+	}()
 
 	ctxReader := &ContextReader{ctx: ctx, r: src}
 
@@ -54,6 +59,8 @@ func (s *LocalImageStorage) Save(ctx context.Context, imageID string, src io.Rea
 	if err := destFile.Close(); err != nil {
 		return fmt.Errorf("failed to close destination file: %w", err)
 	}
+
+	closed = true
 
 	return nil
 }
