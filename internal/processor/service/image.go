@@ -86,7 +86,7 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 		ctx, cacheKey, processedBytes, p.calculateTTL(24*time.Hour),
 	); err != nil {
 		p.logger.WarnContext(
-			ctx, "failed to save processed file in redis: %w",
+			ctx, "failed to save processed file in redis",
 			slog.String("cacheKey", cacheKey),
 			slog.String("imageID", req.ImageID),
 			slog.Any("error", err),
