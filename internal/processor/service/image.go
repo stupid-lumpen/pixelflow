@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"strings"
+	"time"
 
 	"pixelflow/internal/processor/domain"
 	"pixelflow/internal/processor/repository"
@@ -79,6 +80,18 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to process image: %w", err)
+	}
+
+	cacheKey := p.BuildCacheKey(req.ImageID, req.Width, req.Height, req.Format)
+	if err := p.cache.Set(
+		ctx, cacheKey, processedBytes, 24*time.Hour,
+	); err != nil {
+		p.logger.WarnContext(
+			ctx, "failed to save processed file in redis: %w",
+			slog.String("cacheKey", cacheKey),
+			slog.String("imageID", req.ImageID),
+			slog.Any("error", err),
+		)
 	}
 
 	return bytes.NewReader(processedBytes), nil
