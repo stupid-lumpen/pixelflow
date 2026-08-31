@@ -50,9 +50,8 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 		return nil, fmt.Errorf("failed to validate request options: %w", err)
 	}
 
-	cachedBytes, err := p.cache.Get(
-		ctx, p.buildCacheKey(req.ImageID, req.Width, req.Height, req.Format),
-	)
+	cacheKey := p.buildCacheKey(req.ImageID, req.Width, req.Height, req.Format)
+	cachedBytes, err := p.cache.Get(ctx, cacheKey)
 	if err == nil {
 		p.logger.Debug("cache hit", slog.String("image_id", req.ImageID))
 		return bytes.NewReader(cachedBytes), nil
@@ -82,7 +81,6 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 		return nil, fmt.Errorf("failed to process image: %w", err)
 	}
 
-	cacheKey := p.buildCacheKey(req.ImageID, req.Width, req.Height, req.Format)
 	if err := p.cache.Set(
 		ctx, cacheKey, processedBytes, 24*time.Hour,
 	); err != nil {
