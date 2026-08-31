@@ -10,9 +10,7 @@ import (
 	"strings"
 
 	"pixelflow/internal/processor/domain"
-	"pixelflow/internal/processor/repository/disk"
-	"pixelflow/internal/processor/repository/postgres"
-	"pixelflow/internal/processor/repository/redis"
+	"pixelflow/internal/processor/repository"
 
 	"github.com/disintegration/imaging"
 	"github.com/google/uuid"
@@ -25,13 +23,15 @@ type Options struct {
 }
 
 type ImageProcesser struct {
-	repo   *postgres.ImageRepository
-	cache  *redis.ImageCache
-	disk   *disk.LocalImageStorage
+	repo   repository.ImageRepository
+	cache  repository.ImageCache
+	disk   repository.LocalImageStorage
 	logger *slog.Logger
 }
 
-func NewImageProcesser(repo *postgres.ImageRepository, cache *redis.ImageCache, disk *disk.LocalImageStorage, logger *slog.Logger) *ImageProcesser {
+func NewImageProcesser(repo repository.ImageRepository, cache repository.ImageCache,
+	disk repository.LocalImageStorage, logger *slog.Logger,
+) *ImageProcesser {
 	if logger == nil {
 		logger = slog.Default()
 	}
