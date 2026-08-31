@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math/rand/v2"
 	"strings"
 	"time"
 
@@ -82,7 +83,7 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 	}
 
 	if err := p.cache.Set(
-		ctx, cacheKey, processedBytes, 24*time.Hour,
+		ctx, cacheKey, processedBytes, p.calculateTTL(24*time.Hour),
 	); err != nil {
 		p.logger.WarnContext(
 			ctx, "failed to save processed file in redis: %w",
@@ -171,4 +172,9 @@ func (p *ImageProcessor) Upload(ctx context.Context, req *UploadRequest) (*domai
 
 func (p *ImageProcessor) buildCacheKey(id string, width, height int, format string) string {
 	return fmt.Sprintf("img:%s:%dx%d:%s", id, width, height, format)
+}
+
+func (p *ImageProcessor) calculateTTL(baseTTL time.Duration) time.Duration {
+	jitter := time.Duration(rand.N(30)) * time.Minute
+	return baseTTL + jitter
 }
