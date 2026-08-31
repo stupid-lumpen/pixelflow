@@ -51,7 +51,7 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 	}
 
 	cachedBytes, err := p.cache.Get(
-		ctx, p.BuildCacheKey(req.ImageID, req.Width, req.Height, req.Format),
+		ctx, p.buildCacheKey(req.ImageID, req.Width, req.Height, req.Format),
 	)
 	if err == nil {
 		p.logger.Debug("cache hit", slog.String("image_id", req.ImageID))
@@ -82,7 +82,7 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 		return nil, fmt.Errorf("failed to process image: %w", err)
 	}
 
-	cacheKey := p.BuildCacheKey(req.ImageID, req.Width, req.Height, req.Format)
+	cacheKey := p.buildCacheKey(req.ImageID, req.Width, req.Height, req.Format)
 	if err := p.cache.Set(
 		ctx, cacheKey, processedBytes, 24*time.Hour,
 	); err != nil {
@@ -171,6 +171,6 @@ func (p *ImageProcessor) Upload(ctx context.Context, req *UploadRequest) (*domai
 	return image, nil
 }
 
-func (p *ImageProcessor) BuildCacheKey(id string, width, height int, format string) string {
+func (p *ImageProcessor) buildCacheKey(id string, width, height int, format string) string {
 	return fmt.Sprintf("img:%s:%dx%d:%s", id, width, height, format)
 }
