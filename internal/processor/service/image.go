@@ -50,7 +50,7 @@ func (p *ImageProcesser) Process(ctx context.Context, req *ProcessRequest) (io.R
 	}
 
 	cachedBytes, err := p.cache.Get(
-		ctx, p.cache.BuildKey(req.ImageID, req.Width, req.Height, req.Format),
+		ctx, p.BuildCacheKey(req.ImageID, req.Width, req.Height, req.Format),
 	)
 	if err == nil {
 		p.logger.Debug("cache hit", slog.String("image_id", req.ImageID))
@@ -165,4 +165,8 @@ func (p *ImageProcesser) Upload(ctx context.Context, req *UploadRequest) (*domai
 	}
 
 	return image, nil
+}
+
+func (p *ImageProcesser) BuildCacheKey(id string, width, height int, format string) string {
+	return fmt.Sprintf("img:%s:%dx%d:%s", id, width, height, format)
 }
