@@ -157,6 +157,10 @@ func (p *ImageProcesser) Upload(ctx context.Context, req *UploadRequest) (*domai
 	}
 
 	if err := p.repo.SaveMetadata(ctx, image); err != nil {
+		if err := p.disk.Delete(context.WithoutCancel(ctx), imageID); err != nil {
+			p.logger.Error("failed to delete image file from disk",
+				slog.String("imageID", imageID), slog.Any("error", err))
+		}
 		return nil, fmt.Errorf("failed to save image metadata to postgres: %w", err)
 	}
 
