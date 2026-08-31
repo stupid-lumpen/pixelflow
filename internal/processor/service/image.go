@@ -22,7 +22,7 @@ type Options struct {
 	Format string
 }
 
-type ImageProcesser struct {
+type ImageProcessor struct {
 	repo   repository.ImageRepository
 	cache  repository.ImageCache
 	disk   repository.LocalImageStorage
@@ -31,12 +31,12 @@ type ImageProcesser struct {
 
 func NewImageProcesser(repo repository.ImageRepository, cache repository.ImageCache,
 	disk repository.LocalImageStorage, logger *slog.Logger,
-) *ImageProcesser {
+) *ImageProcessor {
 	if logger == nil {
 		logger = slog.Default()
 	}
 
-	return &ImageProcesser{
+	return &ImageProcessor{
 		repo:   repo,
 		cache:  cache,
 		disk:   disk,
@@ -44,7 +44,7 @@ func NewImageProcesser(repo repository.ImageRepository, cache repository.ImageCa
 	}
 }
 
-func (p *ImageProcesser) Process(ctx context.Context, req *ProcessRequest) (io.Reader, error) {
+func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.Reader, error) {
 	if err := req.Validate(); err != nil {
 		return nil, fmt.Errorf("failed to validate request options: %w", err)
 	}
@@ -93,7 +93,7 @@ func (p *ImageProcesser) Process(ctx context.Context, req *ProcessRequest) (io.R
 	return processedFile, nil
 }
 
-func (p *ImageProcesser) processImage(ctx context.Context, src io.Reader, opts Options) (io.Reader, error) {
+func (p *ImageProcessor) processImage(ctx context.Context, src io.Reader, opts Options) (io.Reader, error) {
 	if opts.Width <= 0 && opts.Height <= 0 {
 		return nil, fmt.Errorf("invalid dimensions: width=%d, height=%d (at least one must be > 0)", opts.Width, opts.Height)
 	}
@@ -138,7 +138,7 @@ func (p *ImageProcesser) processImage(ctx context.Context, src io.Reader, opts O
 	return bytes.NewReader(buf.Bytes()), nil
 }
 
-func (p *ImageProcesser) Upload(ctx context.Context, req *UploadRequest) (*domain.Image, error) {
+func (p *ImageProcessor) Upload(ctx context.Context, req *UploadRequest) (*domain.Image, error) {
 	if err := req.Validate(); err != nil {
 		return nil, fmt.Errorf("failed to validate upload request data: %w", err)
 	}
@@ -167,6 +167,6 @@ func (p *ImageProcesser) Upload(ctx context.Context, req *UploadRequest) (*domai
 	return image, nil
 }
 
-func (p *ImageProcesser) BuildCacheKey(id string, width, height int, format string) string {
+func (p *ImageProcessor) BuildCacheKey(id string, width, height int, format string) string {
 	return fmt.Sprintf("img:%s:%dx%d:%s", id, width, height, format)
 }
