@@ -72,7 +72,7 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 
 	defer file.Close()
 
-	processedFile, err := p.processImage(ctx, file, Options{
+	processedBytes, err := p.processImage(ctx, file, Options{
 		Width:  req.Width,
 		Height: req.Height,
 		Format: req.Format,
@@ -81,10 +81,10 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 		return nil, fmt.Errorf("failed to process image: %w", err)
 	}
 
-	return processedFile, nil
+	return bytes.NewReader(processedBytes), nil
 }
 
-func (p *ImageProcessor) processImage(ctx context.Context, src io.Reader, opts Options) (io.Reader, error) {
+func (p *ImageProcessor) processImage(ctx context.Context, src io.Reader, opts Options) ([]byte, error) {
 	if opts.Width <= 0 && opts.Height <= 0 {
 		return nil, fmt.Errorf("invalid dimensions: width=%d, height=%d (at least one must be > 0)", opts.Width, opts.Height)
 	}
@@ -126,7 +126,7 @@ func (p *ImageProcessor) processImage(ctx context.Context, src io.Reader, opts O
 		slog.Int("size_bytes", buf.Len()),
 	)
 
-	return bytes.NewReader(buf.Bytes()), nil
+	return buf.Bytes(), nil
 }
 
 func (p *ImageProcessor) Upload(ctx context.Context, req *UploadRequest) (*domain.Image, error) {
