@@ -32,12 +32,12 @@ func (rep *ImageRepository) SaveMetadata(ctx context.Context, img *domain.Image)
 	return nil
 }
 
-func (rep *ImageRepository) GetMetadata(ctx context.Context, id string) (*domain.Image, error) {
+func (rep *ImageRepository) GetMetadata(ctx context.Context, imageID string) (*domain.Image, error) {
 	query := `SELECT id, original_name, mime_type, size, created_at FROM images
 	WHERE id = $1`
 	var image domain.Image
 
-	err := rep.db.QueryRow(ctx, query, id).Scan(
+	err := rep.db.QueryRow(ctx, query, imageID).Scan(
 		&image.ID, &image.OriginalName, &image.MIMEType, &image.Size, &image.CreatedAt,
 	)
 	if err != nil {
