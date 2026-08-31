@@ -20,7 +20,7 @@ type ImageCache interface {
 }
 
 type LocalImageStorage interface {
-	Save(ctx context.Context, imageID string, src io.Reader) (string, error)
+	Save(ctx context.Context, imageID string, src io.Reader) error
 	Get(ctx context.Context, imageID string) (io.ReadCloser, error)
 	Delete(ctx context.Context, imageID string) error
 }
