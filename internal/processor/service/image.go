@@ -61,16 +61,7 @@ func (p *ImageProcessor) Process(ctx context.Context, req *ProcessRequest) (io.R
 		p.logger.Warn("retrieving cache", slog.Any("error", err))
 	}
 
-	metadata, err := p.repo.GetMetadata(ctx, req.ImageID)
-	if err != nil {
-		if errors.Is(err, domain.ErrImageNotFound) {
-			return nil, err
-		}
-
-		return nil, fmt.Errorf("failed to get metadata from postgres: %w", err)
-	}
-
-	file, err := p.disk.Get(ctx, metadata.ID)
+	file, err := p.disk.Get(ctx, req.ImageID)
 	if err != nil {
 		if errors.Is(err, domain.ErrImageNotFound) {
 			return nil, err
