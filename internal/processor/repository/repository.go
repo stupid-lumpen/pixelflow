@@ -9,6 +9,8 @@ import (
 	"pixelflow/internal/processor/domain"
 )
 
+//go:generate mockgen -source=repository.go -destination=mocks/mock_repository.go -package=mocks
+
 type ImageRepository interface {
 	SaveMetadata(ctx context.Context, img *domain.Image) error
 	GetMetadata(ctx context.Context, imageID string) (*domain.Image, error)
