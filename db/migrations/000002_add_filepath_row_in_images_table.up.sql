@@ -1,2 +1,0 @@
-ALTER TABLE images
-ADD COLUMN filepath TEXT NOT NULL;
