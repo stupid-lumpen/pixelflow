@@ -7,7 +7,6 @@ import (
 	"image"
 	"image/color"
 	"image/png"
-	"io"
 	"log/slog"
 	"testing"
 
@@ -42,10 +41,10 @@ func TestImageProcessor_Upload(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
-		req     *service.UploadRequest
-		prepare func(f fields)
-		wantErr bool
+		name     string
+		req      *service.UploadRequest
+		prepare  func(f fields)
+		checkErr func(t *testing.T, err error, logBuf *bytes.Buffer)
 	}{
 		{
 			name: "SuccessUpload",
@@ -59,7 +58,7 @@ func TestImageProcessor_Upload(t *testing.T) {
 				f.disk.EXPECT().Save(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil)
 				f.repo.EXPECT().SaveMetadata(gomock.Any(), gomock.Any()).Return(nil)
 			},
-			wantErr: false,
+			checkErr: nil,
 		},
 		{
 			name: "ValidationError",
@@ -70,7 +69,10 @@ func TestImageProcessor_Upload(t *testing.T) {
 				Body:         bytes.NewReader(testBytes),
 			},
 			prepare: nil,
-			wantErr: true,
+			checkErr: func(t *testing.T, err error, logBuf *bytes.Buffer) {
+				require.Error(t, err)
+				assert.ErrorContains(t, err, "failed to validate upload request data")
+			},
 		},
 		{
 			name: "DiskSavingError",
@@ -84,7 +86,10 @@ func TestImageProcessor_Upload(t *testing.T) {
 				f.disk.EXPECT().Save(gomock.Any(), gomock.Any(), gomock.Any()).
 					Return(errors.New("disk full"))
 			},
-			wantErr: true,
+			checkErr: func(t *testing.T, err error, logBuf *bytes.Buffer) {
+				require.Error(t, err)
+				assert.ErrorContains(t, err, "failed to save image to disk")
+			},
 		},
 		{
 			name: "RepoSavingError_RollbackSuccess",
@@ -101,7 +106,10 @@ func TestImageProcessor_Upload(t *testing.T) {
 					Return(errors.New("db timeout"))
 				f.disk.EXPECT().Delete(gomock.Any(), gomock.Any()).Return(nil)
 			},
-			wantErr: true,
+			checkErr: func(t *testing.T, err error, logBuf *bytes.Buffer) {
+				require.Error(t, err)
+				assert.ErrorContains(t, err, "failed to save image metadata to postgres")
+			},
 		},
 		{
 			name: "RepoSavingError_RollbackError",
@@ -119,7 +127,14 @@ func TestImageProcessor_Upload(t *testing.T) {
 				f.disk.EXPECT().Delete(gomock.Any(), gomock.Any()).
 					Return(errors.New("file not found"))
 			},
-			wantErr: true,
+			checkErr: func(t *testing.T, err error, logBuf *bytes.Buffer) {
+				require.Error(t, err)
+				assert.ErrorContains(t, err, "failed to save image metadata to postgres")
+
+				logOutput := logBuf.String()
+				assert.Contains(t, logOutput, "failed to delete image file from disk")
+				assert.Contains(t, logOutput, "file not found")
+			},
 		},
 	}
 
@@ -136,13 +151,14 @@ func TestImageProcessor_Upload(t *testing.T) {
 				tt.prepare(f)
 			}
 
-			logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+			logBuf := &bytes.Buffer{}
+			logger := slog.New(slog.NewTextHandler(logBuf, nil))
 			processor := service.NewImageProcesser(f.repo, nil, f.disk, logger)
 
 			img, err := processor.Upload(context.Background(), tt.req)
 
-			if tt.wantErr {
-				require.Error(t, err)
+			if tt.checkErr != nil {
+				tt.checkErr(t, err, logBuf)
 				assert.Nil(t, img)
 			} else {
 				require.NoError(t, err)
