@@ -55,6 +55,8 @@ func TestImageProcessor_Upload(t *testing.T) {
 				Body:         bytes.NewReader(testBytes),
 			},
 			prepare: func(f fields) {
+				f.disk.EXPECT().Save(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil)
+				f.repo.EXPECT().SaveMetadata(gomock.Any(), gomock.Any()).Return(nil)
 			},
 			wantErr: false,
 		},
