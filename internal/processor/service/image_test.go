@@ -3,6 +3,7 @@ package service_test
 import (
 	"bytes"
 	"context"
+	"errors"
 	"image"
 	"image/color"
 	"image/png"
@@ -69,6 +70,20 @@ func TestImageProcessor_Upload(t *testing.T) {
 				Body:         bytes.NewReader(testBytes),
 			},
 			prepare: nil,
+			wantErr: true,
+		},
+		{
+			name: "DiskSavingError",
+			req: &service.UploadRequest{
+				OriginalName: "avatar.png",
+				MIMEType:     "image/png",
+				Size:         int64(len(testBytes)),
+				Body:         bytes.NewReader(testBytes),
+			},
+			prepare: func(f fields) {
+				f.disk.EXPECT().Save(gomock.Any(), gomock.Any(), gomock.Any()).
+					Return(errors.New("disk full"))
+			},
 			wantErr: true,
 		},
 	}
