@@ -117,7 +117,7 @@ func TestImageProcessor_Upload(t *testing.T) {
 				f.repo.EXPECT().SaveMetadata(gomock.Any(), gomock.Any()).
 					Return(errors.New("db timeout"))
 				f.disk.EXPECT().Delete(gomock.Any(), gomock.Any()).
-					Return(errors.New("file unfound"))
+					Return(errors.New("file not found"))
 			},
 			wantErr: true,
 		},
