@@ -10,6 +10,7 @@
 
 /bin/
 /dist/
+/uploads/
 
 *.env
 *.env.local

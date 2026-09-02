@@ -3,11 +3,15 @@ package config
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
+	"strconv"
 )
 
 type Config struct {
 	DatabaseURL string
+	RedisURL    string
+	BaseDir     string
 }
 
 func Load() *Config {
@@ -27,8 +31,31 @@ func Load() *Config {
 		)
 	}
 
+	redisURL := os.Getenv("REDIS_URL")
+
+	if redisURL == "" {
+		host := getEnv("REDIS_HOST", "localhost")
+		port := getEnv("REDIS_PORT", "6379")
+		password := getEnv("REDIS_PASSWORD", "secretpassword")
+		db := getEnvAsInt("REDIS_DB", 0)
+
+		if db < 0 || db > 15 {
+			slog.Warn("REDIS_DB should be between 0 and 15",
+				slog.Int("passed value", db))
+			db = 0
+		}
+
+		redisURL = fmt.Sprintf(
+			"redis://:%s@%s:%s/%d", password, host, port, db,
+		)
+	}
+
+	baseDir := getEnv("BASE_DIR", "./uploads")
+
 	return &Config{
 		DatabaseURL: dbURL,
+		RedisURL:    redisURL,
+		BaseDir:     baseDir,
 	}
 }
 
@@ -38,4 +65,21 @@ func getEnv(key, fallback string) string {
 	}
 
 	return fallback
+}
+
+func getEnvAsInt(key string, fallback int) int {
+	valueStr := getEnv(key, "")
+
+	if valueStr == "" {
+		return fallback
+	}
+
+	value, err := strconv.ParseInt(valueStr, 10, 0)
+	if err != nil {
+		slog.Warn("invalid env var, using fallback",
+			slog.Any("error", err))
+		return fallback
+	}
+
+	return int(value)
 }
