@@ -47,7 +47,7 @@ func TestImageProcessor_Upload(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "Succes Upload",
+			name: "SuccesUpload",
 			req: &service.UploadRequest{
 				OriginalName: "avatar.png",
 				MIMEType:     "image/png",
