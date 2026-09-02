@@ -60,6 +60,17 @@ func TestImageProcessor_Upload(t *testing.T) {
 			},
 			wantErr: false,
 		},
+		{
+			name: "ValidationError",
+			req: &service.UploadRequest{
+				OriginalName: "",
+				MIMEType:     "",
+				Size:         int64(len(testBytes)),
+				Body:         bytes.NewReader(testBytes),
+			},
+			prepare: nil,
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {
