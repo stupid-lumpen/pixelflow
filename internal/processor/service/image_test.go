@@ -86,6 +86,23 @@ func TestImageProcessor_Upload(t *testing.T) {
 			},
 			wantErr: true,
 		},
+		{
+			name: "RepoSavingError_RollbackSuccess",
+			req: &service.UploadRequest{
+				OriginalName: "avatar.png",
+				MIMEType:     "image/png",
+				Size:         int64(len(testBytes)),
+				Body:         bytes.NewReader(testBytes),
+			},
+			prepare: func(f fields) {
+				f.disk.EXPECT().Save(gomock.Any(), gomock.Any(), gomock.Any()).
+					Return(nil)
+				f.repo.EXPECT().SaveMetadata(gomock.Any(), gomock.Any()).
+					Return(errors.New("db timeout"))
+				f.disk.EXPECT().Delete(gomock.Any(), gomock.Any()).Return(nil)
+			},
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {
