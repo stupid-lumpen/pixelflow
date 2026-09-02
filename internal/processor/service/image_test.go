@@ -2,12 +2,20 @@ package service_test
 
 import (
 	"bytes"
+	"context"
 	"image"
 	"image/color"
 	"image/png"
+	"io"
+	"log/slog"
 	"testing"
 
+	"pixelflow/internal/processor/repository/mocks"
+	"pixelflow/internal/processor/service"
+
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
 )
 
 func createTestPNG(t *testing.T) []byte {
@@ -22,4 +30,63 @@ func createTestPNG(t *testing.T) []byte {
 	err := png.Encode(&buf, img)
 	require.NoError(t, err)
 	return buf.Bytes()
+}
+
+func TestImageProcessor_Upload(t *testing.T) {
+	testBytes := createTestPNG(t)
+
+	type fields struct {
+		repo *mocks.MockImageRepository
+		disk *mocks.MockLocalImageStorage
+	}
+
+	tests := []struct {
+		name    string
+		req     *service.UploadRequest
+		prepare func(f fields)
+		wantErr bool
+	}{
+		{
+			name: "Succes Upload",
+			req: &service.UploadRequest{
+				OriginalName: "avatar.png",
+				MIMEType:     "image/png",
+				Size:         int64(len(testBytes)),
+				Body:         bytes.NewReader(testBytes),
+			},
+			prepare: func(f fields) {
+			},
+			wantErr: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+
+			f := fields{
+				repo: mocks.NewMockImageRepository(ctrl),
+				disk: mocks.NewMockLocalImageStorage(ctrl),
+			}
+
+			if tt.prepare != nil {
+				tt.prepare(f)
+			}
+
+			logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+			processor := service.NewImageProcesser(f.repo, nil, f.disk, logger)
+
+			img, err := processor.Upload(context.Background(), tt.req)
+
+			if tt.wantErr {
+				require.Error(t, err)
+				assert.Nil(t, img)
+			} else {
+				require.NoError(t, err)
+				assert.NotNil(t, img)
+				assert.NotEmpty(t, img.ID)
+				assert.Equal(t, tt.req.OriginalName, img.OriginalName)
+			}
+		})
+	}
 }
